@@ -1,0 +1,73 @@
+import Testing
+@testable import InputLatchCore
+
+@Suite struct FocusClassifierTests {
+    @Test(arguments: ["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"])
+    func 표준_텍스트_role은_텍스트로_분류(role: String) {
+        #expect(FocusClassifier.classify(FocusSnapshot(role: role)) == .text)
+    }
+
+    @Test(arguments: ["AXList", "AXOutline", "AXButton", "AXWebArea", "AXScrollArea", "AXWindow"])
+    func 일반_role은_비텍스트로_분류(role: String) {
+        #expect(FocusClassifier.classify(FocusSnapshot(role: role)) == .nonText)
+    }
+
+    @Test func 커스텀_에디터는_편집가능과_캐럿으로_텍스트_판정() {
+        let editor = FocusSnapshot(role: "AXGroup", isValueSettable: true, hasSelectedTextRange: true)
+        #expect(FocusClassifier.classify(editor) == .text)
+    }
+
+    @Test func 선택만_가능한_읽기전용_영역은_비텍스트() {
+        let readOnly = FocusSnapshot(role: "AXWebArea", isValueSettable: false, hasSelectedTextRange: true)
+        #expect(FocusClassifier.classify(readOnly) == .nonText)
+    }
+
+    @Test func role이_없으면_비텍스트() {
+        #expect(FocusClassifier.classify(FocusSnapshot(role: nil)) == .nonText)
+    }
+}
+
+@Suite struct LatchPolicyTests {
+    @Test func 텍스트에서_벗어나면_영문으로_전환() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.text) == .none)
+        #expect(policy.observe(.nonText) == .switchToEnglish)
+    }
+
+    @Test func 텍스트_사이_이동은_전환_없음() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.text) == .none)
+        #expect(policy.observe(.text) == .none)
+    }
+
+    @Test func 비텍스트_사이_이동은_다시_전환하지_않음() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.nonText) == .switchToEnglish)
+        #expect(policy.observe(.nonText) == .none)
+        #expect(policy.observe(.nonText) == .none)
+    }
+
+    @Test func 앱_전환_후_비텍스트면_다시_전환() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.nonText) == .switchToEnglish)
+        policy.appActivated()
+        #expect(policy.observe(.nonText) == .switchToEnglish)
+    }
+
+    @Test func 앱_전환_후_텍스트면_전환_없음() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.nonText) == .switchToEnglish)
+        policy.appActivated()
+        #expect(policy.observe(.text) == .none)
+    }
+
+    @Test func unknown은_상태를_바꾸지_않음() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.text) == .none)
+        #expect(policy.observe(.unknown) == .none)
+        #expect(policy.observe(.nonText) == .switchToEnglish)
+
+        #expect(policy.observe(.unknown) == .none)
+        #expect(policy.observe(.nonText) == .none)
+    }
+}
