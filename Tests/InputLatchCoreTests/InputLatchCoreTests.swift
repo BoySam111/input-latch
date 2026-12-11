@@ -39,6 +39,22 @@ import Testing
     }
 }
 
+@Suite struct TabDetectionTests {
+    @Test(arguments: ["com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty"])
+    func 터미널은_창_제목으로_탭을_추정하지_않음(bundleID: String) {
+        #expect(!TabDetection.usesWindowTitle(bundleID: bundleID))
+    }
+
+    @Test(arguments: ["com.google.Chrome", "com.apple.Safari", "com.microsoft.VSCode"])
+    func 그_외_앱은_창_제목을_사용(bundleID: String) {
+        #expect(TabDetection.usesWindowTitle(bundleID: bundleID))
+    }
+
+    @Test func 번들_ID를_모르면_창_제목을_사용() {
+        #expect(TabDetection.usesWindowTitle(bundleID: nil))
+    }
+}
+
 @Suite struct LatchPolicyTests {
     @Test func 텍스트에서_벗어나면_영문으로_전환() {
         var policy = LatchPolicy()

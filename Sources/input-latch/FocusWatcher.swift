@@ -25,6 +25,7 @@ final class FocusWatcher {
     private var lastWindow: AXUIElement?
     /// 같은 창 안의 탭 전환을 알아내기 위한 창 제목. 비교에만 쓰고 기록하지 않는다.
     private var lastWindowTitle: String?
+    private var usesWindowTitle = true
     /// 앱에 새로 붙은 직후에는 첫 판정을 창 변경으로 취급한다.
     private var windowDirty = true
     private var pending: DispatchWorkItem?
@@ -56,6 +57,7 @@ final class FocusWatcher {
 
         let pid = app.processIdentifier
         appName = app.localizedName ?? "pid \(pid)"
+        usesWindowTitle = TabDetection.usesWindowTitle(bundleID: app.bundleIdentifier)
 
         let element = AXUIElementCreateApplication(pid)
         // 응답 없는 앱 때문에 메인 스레드가 오래 막히지 않도록 한다.
@@ -110,7 +112,7 @@ final class FocusWatcher {
         // 탭 전환은 창이 그대로라서 위 비교로는 잡히지 않는다. 브라우저·에디터·터미널 모두
         // 탭을 바꾸면 창 제목이 바뀌므로, 포커스 이벤트가 온 시점의 제목을 직전과 비교한다.
         // (제목 변경 자체를 구독하지는 않는다. 입력 도중 제목만 바뀌는 경우에 전환되면 안 된다.)
-        if let title = stringAttribute(window, kAXTitleAttribute) {
+        if usesWindowTitle, let title = stringAttribute(window, kAXTitleAttribute) {
             if let lastWindowTitle, lastWindowTitle != title { changed = true }
             lastWindowTitle = title
         }
