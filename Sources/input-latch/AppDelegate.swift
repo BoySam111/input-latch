@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import InputLatchCore
+import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -31,8 +32,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 권한이 없으면 안내 창으로 설정 과정을 이끈다.
         if !trusted { showOnboarding() }
 
-        watcher.onAppActivated = { [weak self] in self?.policy.appActivated() }
-        watcher.onFocus = { [weak self] reading in self?.handle(reading) }
+        watcher.onFocus = { [weak self] reading, windowChanged in
+            self?.handle(reading, windowChanged: windowChanged)
+        }
         watcher.start()
 
         // 권한은 실행 중에 부여/회수될 수 있으므로 주기적으로 확인한다.
@@ -54,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func handle(_ reading: FocusReading) {
+    private func handle(_ reading: FocusReading, windowChanged: Bool) {
         guard enabled, trusted else { return }
 
         let kind: FocusKind
@@ -72,14 +74,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         var outcome = "유지"
-        if policy.observe(kind) == .switchToEnglish {
+        if policy.observe(kind, windowChanged: windowChanged) == .switchToEnglish {
             switch InputSource.switchToEnglish() {
             case .switched(let id): outcome = "영문 전환 → \(id)"
             case .alreadyEnglish: outcome = "이미 영문"
             case .failed: outcome = "전환 실패"
             }
         }
-        log("[\(watcher.appName)] \(detail) → \(kind) → \(outcome)")
+        log("[\(watcher.appName)] \(detail)\(windowChanged ? " (창 변경)" : "") → \(kind) → \(outcome)")
     }
 
     // MARK: - 메뉴
@@ -98,6 +100,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         toggle.target = self
         toggle.state = enabled ? .on : .off
         menu.addItem(toggle)
+
+        // 로그인 항목 등록은 .app 번들로 실행할 때만 가능하다.
+        if Bundle.main.bundleIdentifier != nil {
+            let login = NSMenuItem(title: "로그인 시 자동 실행", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+            login.target = self
+            login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+            menu.addItem(login)
+        }
 
         if !trusted {
             menu.addItem(.separator())
@@ -122,6 +132,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         policy = LatchPolicy()
         refreshMenu()
         if enabled { watcher.attachToFrontmostApp() }
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "로그인 시 자동 실행을 변경하지 못했습니다"
+            alert.informativeText = error.localizedDescription
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
+        refreshMenu()
     }
 
     @objc private func showOnboarding() {

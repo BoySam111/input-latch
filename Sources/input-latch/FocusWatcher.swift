@@ -13,13 +13,16 @@ enum FocusReading {
 /// 맨 앞 앱의 포커스 요소 변화를 접근성 API로 감시한다.
 @MainActor
 final class FocusWatcher {
-    var onAppActivated: (() -> Void)?
-    var onFocus: ((FocusReading) -> Void)?
+    /// 두 번째 인자는 직전 판정 이후 포커스된 창이 바뀌었는지(앱 전환 포함).
+    var onFocus: ((FocusReading, Bool) -> Void)?
 
     private(set) var appName = "?"
 
     private var observer: AXObserver?
     private var appElement: AXUIElement?
+    private var lastWindow: AXUIElement?
+    /// 앱에 새로 붙은 직후에는 첫 판정을 창 변경으로 취급한다.
+    private var windowDirty = true
     private var pending: DispatchWorkItem?
     private var activationToken: NSObjectProtocol?
 
@@ -39,7 +42,8 @@ final class FocusWatcher {
 
     func attachToFrontmostApp() {
         detach()
-        onAppActivated?()
+        lastWindow = nil
+        windowDirty = true
 
         guard let app = NSWorkspace.shared.frontmostApplication,
               app.processIdentifier != ProcessInfo.processInfo.processIdentifier
@@ -79,7 +83,24 @@ final class FocusWatcher {
 
     private func evaluate() {
         pending = nil
-        onFocus?(readFocus())
+        onFocus?(readFocus(), consumeWindowChange())
+    }
+
+    private func consumeWindowChange() -> Bool {
+        var changed = windowDirty
+        windowDirty = false
+
+        // 창을 읽지 못한 경우는 변경으로 치지 않는다 (일시적 실패로 한글이 풀리는 것을 막는다).
+        guard let appElement else { return changed }
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXUIElementGetTypeID()
+        else { return changed }
+
+        let window = value as! AXUIElement
+        if let lastWindow, !CFEqual(lastWindow, window) { changed = true }
+        lastWindow = window
+        return changed
     }
 
     private func detach() {

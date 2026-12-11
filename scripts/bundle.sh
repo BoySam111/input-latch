@@ -1,18 +1,19 @@
 #!/bin/bash
-# 릴리스 빌드를 dist/InputLatch.app 번들로 묶는다.
+# 릴리스 빌드를 "dist/Input Latch.app" 번들로 묶는다.
 # 번들로 실행해야 접근성 권한이 터미널이 아니라 앱 자체에 부여된다.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-APP="dist/InputLatch.app"
+APP="dist/Input Latch.app"
 BUNDLE_ID="local.input-latch.InputLatch"
 
 swift build -c release
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/input-latch "$APP/Contents/MacOS/InputLatch"
+cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -25,6 +26,10 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <string>${BUNDLE_ID}</string>
     <key>CFBundleName</key>
     <string>Input Latch</string>
+    <key>CFBundleDisplayName</key>
+    <string>Input Latch</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

@@ -47,18 +47,24 @@ import Testing
         #expect(policy.observe(.nonText) == .none)
     }
 
-    @Test func 앱_전환_후_비텍스트면_다시_전환() {
+    @Test(arguments: [FocusKind.text, .nonText, .unknown])
+    func 창이_바뀌면_포커스_종류와_무관하게_전환(kind: FocusKind) {
         var policy = LatchPolicy()
-        #expect(policy.observe(.nonText) == .switchToEnglish)
-        policy.appActivated()
+        #expect(policy.observe(.text) == .none)
+        #expect(policy.observe(kind, windowChanged: true) == .switchToEnglish)
+    }
+
+    @Test func 창_변경_후_같은_창의_입력창에서는_유지() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.text, windowChanged: true) == .switchToEnglish)
+        #expect(policy.observe(.text) == .none)
         #expect(policy.observe(.nonText) == .switchToEnglish)
     }
 
-    @Test func 앱_전환_후_텍스트면_전환_없음() {
+    @Test func 창_변경_후_같은_창의_비텍스트_이동은_전환_없음() {
         var policy = LatchPolicy()
-        #expect(policy.observe(.nonText) == .switchToEnglish)
-        policy.appActivated()
-        #expect(policy.observe(.text) == .none)
+        #expect(policy.observe(.nonText, windowChanged: true) == .switchToEnglish)
+        #expect(policy.observe(.nonText) == .none)
     }
 
     @Test func unknown은_상태를_바꾸지_않음() {
