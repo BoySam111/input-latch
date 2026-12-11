@@ -13,7 +13,7 @@ enum FocusReading {
 /// 맨 앞 앱의 포커스 요소 변화를 접근성 API로 감시한다.
 @MainActor
 final class FocusWatcher {
-    /// 두 번째 인자는 직전 판정 이후 포커스된 창이 바뀌었는지(앱 전환 포함).
+    /// 두 번째 인자는 직전 판정 이후 포커스된 창이나 그 제목이 바뀌었는지(앱·창·탭 전환).
     var onFocus: ((FocusReading, Bool) -> Void)?
 
     private(set) var appName = "?"
@@ -23,6 +23,8 @@ final class FocusWatcher {
     private var observer: AXObserver?
     private var appElement: AXUIElement?
     private var lastWindow: AXUIElement?
+    /// 같은 창 안의 탭 전환을 알아내기 위한 창 제목. 비교에만 쓰고 기록하지 않는다.
+    private var lastWindowTitle: String?
     /// 앱에 새로 붙은 직후에는 첫 판정을 창 변경으로 취급한다.
     private var windowDirty = true
     private var pending: DispatchWorkItem?
@@ -45,6 +47,7 @@ final class FocusWatcher {
     func attachToFrontmostApp() {
         detach()
         lastWindow = nil
+        lastWindowTitle = nil
         windowDirty = true
 
         guard let app = NSWorkspace.shared.frontmostApplication,
@@ -103,6 +106,14 @@ final class FocusWatcher {
         let window = value as! AXUIElement
         if let lastWindow, !CFEqual(lastWindow, window) { changed = true }
         lastWindow = window
+
+        // 탭 전환은 창이 그대로라서 위 비교로는 잡히지 않는다. 브라우저·에디터·터미널 모두
+        // 탭을 바꾸면 창 제목이 바뀌므로, 포커스 이벤트가 온 시점의 제목을 직전과 비교한다.
+        // (제목 변경 자체를 구독하지는 않는다. 입력 도중 제목만 바뀌는 경우에 전환되면 안 된다.)
+        if let title = stringAttribute(window, kAXTitleAttribute) {
+            if let lastWindowTitle, lastWindowTitle != title { changed = true }
+            lastWindowTitle = title
+        }
         return changed
     }
 
