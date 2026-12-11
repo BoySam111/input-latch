@@ -9,7 +9,7 @@ set -euo pipefail
 
 REPO="BoySam111/input-latch"
 APP_NAME="Input Latch.app"
-BUNDLE_ID="local.input-latch.InputLatch"
+BUNDLE_ID="io.github.boysam111.input-latch"
 DEST="/Applications/$APP_NAME"
 URL="https://github.com/$REPO/releases/latest/download/InputLatch.zip"
 

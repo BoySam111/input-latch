@@ -1,6 +1,18 @@
+<div align="center">
+
+<img src="assets/icon.png" width="128" alt="Input Latch 아이콘" />
+
 # Input Latch
 
-macOS에서 텍스트 입력창을 벗어나면 입력 소스를 자동으로 영문으로 되돌려주는 메뉴바 앱.
+**입력창을 벗어나면 입력 소스를 자동으로 영문으로 되돌려주는 macOS 메뉴바 앱**
+
+A macOS menu bar app that switches the input source back to English whenever focus leaves a text field.
+
+[![Release](https://img.shields.io/github/v/release/BoySam111/input-latch)](https://github.com/BoySam111/input-latch/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey.svg)
+
+</div>
 
 ## 왜 필요한가
 
@@ -15,9 +27,12 @@ macOS에서 텍스트 입력창을 벗어나면 입력 소스를 자동으로 �
 
 영문 자판은 가장 최근에 쓴 것(ABC, US, Dvorak 등)을 따른다.
 
-## 설치
+## 요구 사항
 
-macOS 13 이상, Apple Silicon과 Intel 맥을 지원한다.
+- macOS 13 (Ventura) 이상
+- Apple Silicon 또는 Intel 맥
+
+## 설치
 
 터미널에 아래 한 줄을 붙여넣으면 최신 버전이 `/Applications`에 설치되고 바로 실행된다.
 
@@ -31,11 +46,9 @@ curl -fsSL https://raw.githubusercontent.com/BoySam111/input-latch/main/scripts/
 2. 목록에서 Input Latch 스위치를 켠다.
 3. 안내 창이 "완료"로 바뀌면 그때부터 동작한다.
 
-이 권한은 지금 포커스가 입력창에 있는지 확인하는 데만 쓴다. 입력한 글자는 읽거나 저장하지 않으며, 네트워크 통신도 하지 않는다.
+### DMG로 직접 설치
 
-### DMG로 직접 설치하는 경우
-
-[Releases](https://github.com/BoySam111/input-latch/releases)에서 DMG를 받아 Applications 폴더로 끌어다 놓아도 된다.
+[Releases](https://github.com/BoySam111/input-latch/releases/latest)에서 DMG를 받아 Applications 폴더로 끌어다 놓아도 된다.
 다만 이 앱은 Apple 공증을 받지 않아서 처음 실행할 때 macOS가 막는다.
 시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 "그래도 열기"를 눌러야 한다.
 
@@ -48,7 +61,7 @@ curl -fsSL https://raw.githubusercontent.com/BoySam111/input-latch/main/scripts/
 ```sh
 pkill -x InputLatch
 rm -rf "/Applications/Input Latch.app"
-tccutil reset Accessibility local.input-latch.InputLatch
+tccutil reset Accessibility io.github.boysam111.input-latch
 ```
 
 ## 사용
@@ -58,6 +71,17 @@ tccutil reset Accessibility local.input-latch.InputLatch
 - **자동 영문 전환** — 동작을 켜고 끈다.
 - **로그인 시 자동 실행** — 맥을 켤 때 함께 시작한다.
 
+## 개인정보와 권한
+
+손쉬운 사용 권한으로 하는 일은 아래가 전부다.
+
+- 맨 앞 앱에서 포커스된 요소의 종류(입력창인지 아닌지)를 읽는다.
+- 탭 전환을 알아내기 위해 포커스된 창의 제목을 직전 값과 비교한다. 제목은 메모리에서 비교에만 쓰고 저장하거나 기록하지 않는다.
+- Electron 앱이 입력창 정보를 노출하도록 해당 앱의 접근성 옵션을 켠다.
+- 입력 소스를 영문으로 바꾼다.
+
+입력한 글자는 읽지 않는다. 네트워크 통신을 하지 않으며, 저장하는 것은 켜짐/꺼짐 설정 하나뿐이다.
+
 ## 알려진 한계
 
 - Spotlight, Raycast, Alfred 같은 패널은 감지하지 못한다. 거기서 한글로 바꾸고 닫으면 한글이 남는다.
@@ -65,8 +89,6 @@ tccutil reset Accessibility local.input-latch.InputLatch
   이 경우 들어갈 때 영문으로 바뀌고, 직접 한글로 바꾸면 그 창이나 탭을 떠날 때까지 유지된다.
 - 탭 전환은 창 제목이 바뀌었는지로 판단한다. 제목이 같은 탭끼리 오가면 감지하지 못한다.
 - 터미널 앱에서는 명령 실행 중 제목이 수시로 바뀌므로 탭 전환을 제목으로 판단하지 않는다.
-
-동작이 이상한 앱이 있으면 아래 "개발"의 `--verbose` 로그와 함께 이슈로 알려주면 된다.
 
 ## 개발
 
@@ -79,7 +101,7 @@ swift build                              # 디버그 빌드
 scripts/test.sh                          # 단위 테스트
 scripts/bundle.sh                        # "dist/Input Latch.app" 번들 생성 (유니버설)
 scripts/dmg.sh                           # 배포용 DMG와 zip 생성
-scripts/make-icon.sh                     # assets/icon-source.png → assets/AppIcon.icns
+scripts/make-icon.sh                     # assets/icon-source.png → 아이콘 파일
 ```
 
 터미널에서 바이너리를 직접 실행하면 손쉬운 사용 권한은 터미널 앱에 붙는다.
@@ -97,3 +119,12 @@ scripts/make-icon.sh                     # assets/icon-source.png → assets/App
 - 같은 창 안에서는 입력창에서 벗어나는 순간에 영문으로 전환한다.
 - 같은 창 안에서 입력창이 아닌 요소 사이를 이동할 때는 다시 전환하지 않는다 (직접 한글로 바꾼 것을 계속 되돌리지 않기 위함).
 - 메뉴로 포커스가 옮겨가는 것, 앱이 접근성 질의에 응답하지 않는 것은 판정에서 제외한다.
+
+## 기여
+
+이슈와 PR을 환영한다. 동작이 이상한 앱을 제보할 때는 [CONTRIBUTING.md](CONTRIBUTING.md)의 방법으로 얻은 `--verbose` 로그를 함께 붙여주면 된다.
+보안 문제는 [SECURITY.md](SECURITY.md)를 따른다.
+
+## 라이선스
+
+[MIT](LICENSE)

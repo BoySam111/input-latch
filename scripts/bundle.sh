@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP="dist/Input Latch.app"
-BUNDLE_ID="local.input-latch.InputLatch"
+BUNDLE_ID="io.github.boysam111.input-latch"
 
 # Apple Silicon과 Intel 맥 모두에서 실행되도록 두 아키텍처를 각각 빌드해 하나로 합친다.
 MIN_OS="13.0"
@@ -50,7 +50,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-# 애드혹 서명. 다시 빌드하면 서명이 바뀌어 접근성 권한을 다시 줘야 할 수 있다.
-codesign --force --sign - "$APP"
+# 애드혹 서명. 다시 빌드하면 서명이 바뀌어 접근성 권한을 다시 줘야 한다.
+# Hardened Runtime을 켜서, 다른 프로세스가 라이브러리를 주입해 이 앱의 손쉬운 사용 권한을
+# 빌려 쓰는 것을 막는다.
+codesign --force --options runtime --sign - "$APP"
 
 echo "완성: $APP"
