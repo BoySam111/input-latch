@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var trustTimer: Timer?
     private var trusted = false
+    private var onboarding: OnboardingWindowController?
 
     private var enabled: Bool {
         get { !UserDefaults.standard.bool(forKey: Self.disabledKey) }
@@ -25,16 +26,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
-        // 권한이 없으면 시스템 안내 창을 띄운다.
-        trusted = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        trusted = AXIsProcessTrusted()
         refreshMenu()
+        // 권한이 없으면 안내 창으로 설정 과정을 이끈다.
+        if !trusted { showOnboarding() }
 
         watcher.onAppActivated = { [weak self] in self?.policy.appActivated() }
         watcher.onFocus = { [weak self] reading in self?.handle(reading) }
         watcher.start()
 
         // 권한은 실행 중에 부여/회수될 수 있으므로 주기적으로 확인한다.
-        trustTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        trustTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkTrust() }
         }
     }
@@ -45,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         trusted = now
         log("접근성 권한: \(now ? "허용됨" : "없음")")
         refreshMenu()
+        onboarding?.update(trusted: now)
         if now {
             // 권한 없이 만든 옵저버는 동작하지 않으므로 다시 붙인다.
             watcher.attachToFrontmostApp()
@@ -99,8 +102,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !trusted {
             menu.addItem(.separator())
             let permission = NSMenuItem(
-                title: "손쉬운 사용 권한이 필요합니다 — 설정 열기…",
-                action: #selector(openAccessibilitySettings),
+                title: "손쉬운 사용 권한 설정…",
+                action: #selector(showOnboarding),
                 keyEquivalent: ""
             )
             permission.target = self
@@ -121,9 +124,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if enabled { watcher.attachToFrontmostApp() }
     }
 
-    @objc private func openAccessibilitySettings() {
-        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
-        NSWorkspace.shared.open(url)
+    @objc private func showOnboarding() {
+        let controller = onboarding ?? OnboardingWindowController()
+        onboarding = controller
+        controller.update(trusted: trusted)
+        controller.present()
     }
 
     private func log(_ message: String) {
