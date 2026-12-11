@@ -22,6 +22,18 @@ import Testing
         #expect(FocusClassifier.classify(readOnly) == .nonText)
     }
 
+    @Test(arguments: ["AXMenu", "AXMenuItem", "AXMenuBar", "AXMenuBarItem"])
+    func 메뉴는_판정에서_제외(role: String) {
+        #expect(FocusClassifier.classify(FocusSnapshot(role: role)) == .unknown)
+    }
+
+    @Test func 입력창에서_메뉴를_열었다_닫아도_전환_없음() {
+        var policy = LatchPolicy()
+        #expect(policy.observe(.text) == .none)
+        #expect(policy.observe(FocusClassifier.classify(FocusSnapshot(role: "AXMenu"))) == .none)
+        #expect(policy.observe(.text) == .none)
+    }
+
     @Test func role이_없으면_비텍스트() {
         #expect(FocusClassifier.classify(FocusSnapshot(role: nil)) == .nonText)
     }

@@ -8,11 +8,17 @@ cd "$(dirname "$0")/.."
 APP="dist/Input Latch.app"
 BUNDLE_ID="local.input-latch.InputLatch"
 
-swift build -c release
+# Apple Silicon과 Intel 맥 모두에서 실행되도록 두 아키텍처를 각각 빌드해 하나로 합친다.
+MIN_OS="13.0"
+swift build -c release --triple "arm64-apple-macosx$MIN_OS"
+swift build -c release --triple "x86_64-apple-macosx$MIN_OS"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/input-latch "$APP/Contents/MacOS/InputLatch"
+lipo -create \
+    .build/arm64-apple-macosx/release/input-latch \
+    .build/x86_64-apple-macosx/release/input-latch \
+    -output "$APP/Contents/MacOS/InputLatch"
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<EOF
@@ -37,7 +43,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
-    <string>13.0</string>
+    <string>${MIN_OS}</string>
     <key>LSUIElement</key>
     <true/>
 </dict>

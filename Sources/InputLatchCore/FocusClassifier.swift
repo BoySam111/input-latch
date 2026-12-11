@@ -39,7 +39,19 @@ public enum FocusClassifier {
         "AXSearchField",
     ]
 
+    /// 잠깐 떴다 사라지는 요소의 role. 입력창에서 우클릭 메뉴를 열었다고 한글이 풀리면 안 되므로
+    /// 포커스가 여기로 옮겨간 것은 판정에서 제외한다.
+    public static let transientRoles: Set<String> = [
+        "AXMenu",
+        "AXMenuItem",
+        "AXMenuBar",
+        "AXMenuBarItem",
+    ]
+
     public static func classify(_ snapshot: FocusSnapshot) -> FocusKind {
+        if let role = snapshot.role, transientRoles.contains(role) {
+            return .unknown
+        }
         if let role = snapshot.role, textRoles.contains(role) {
             return .text
         }
