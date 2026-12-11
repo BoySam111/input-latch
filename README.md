@@ -37,7 +37,8 @@ A macOS menu bar app that switches the input source back to English whenever foc
 터미널에 아래 한 줄을 붙여넣으면 최신 버전이 `/Applications`에 설치되고 바로 실행된다.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/BoySam111/input-latch/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/BoySam111/input-latch/main/scripts/install.sh \
+  | bash
 ```
 
 처음 실행하면 **손쉬운 사용(Accessibility) 권한** 안내 창이 뜬다.
