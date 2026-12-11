@@ -12,6 +12,19 @@ macOS에서 텍스트 입력창을 벗어나면 입력 소스를 자동으로 �
 - 포커스가 텍스트 입력 요소(input box)에 있을 때: 사용자가 고른 입력 소스를 그대로 유지
 - 포커스가 입력 요소를 벗어날 때: 즉시 영문 입력 소스로 전환
 
+## 설치
+
+터미널에 아래 한 줄을 붙여넣으면 최신 버전이 `/Applications`에 설치되고 바로 실행된다.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/BoySam111/input-latch/main/scripts/install.sh | bash
+```
+
+이 앱은 Apple 공증을 받지 않았다. 릴리스의 DMG를 브라우저로 직접 받으면 처음 실행할 때 macOS가 막는다.
+그 경우 시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 "그래도 열기"를 눌러야 한다.
+
+업데이트할 때도 같은 명령을 다시 실행한다. 서명이 버전마다 달라서 손쉬운 사용 권한은 업데이트 후 다시 켜야 한다.
+
 ## 빌드와 실행
 
 Swift 6 툴체인이 필요하다 (Xcode 없이 Command Line Tools만으로 빌드된다).
@@ -22,7 +35,7 @@ swift build                              # 디버그 빌드
 .build/debug/input-latch --verbose       # 메뉴바 앱 실행 + 포커스 판정 로그
 scripts/test.sh                          # 단위 테스트
 scripts/bundle.sh                        # "dist/Input Latch.app" 번들 생성
-scripts/dmg.sh                           # 배포용 DMG 생성
+scripts/dmg.sh                           # 배포용 DMG와 zip 생성
 scripts/make-icon.sh                     # assets/icon-source.png → assets/AppIcon.icns
 ```
 
@@ -39,8 +52,7 @@ macOS는 이 권한을 앱이나 설치 스크립트가 대신 켜는 것을 허
 터미널에서 바이너리를 직접 실행하면 권한은 터미널 앱에, 번들(`Input Latch.app`)로 실행하면 앱 자체에 부여된다.
 권한이 없는 동안에는 아무 동작도 하지 않는다.
 
-배포할 때는 Developer ID 서명과 공증이 필요하다. 애드혹 서명은 빌드마다 서명이 달라져서
-업데이트할 때마다 권한을 다시 줘야 할 수 있다.
+개발 중에는 터미널에서 디버그 바이너리를 실행하는 편이 편하다. 권한이 터미널 앱에 붙어서 다시 빌드해도 유지된다.
 
 ## 구조
 
