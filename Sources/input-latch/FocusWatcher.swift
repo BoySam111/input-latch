@@ -17,6 +17,8 @@ final class FocusWatcher {
     var onFocus: ((FocusReading, Bool) -> Void)?
 
     private(set) var appName = "?"
+    /// 마지막 판정을 일으킨 이벤트 이름 (진단 로그용).
+    private(set) var lastTrigger = "-"
 
     private var observer: AXObserver?
     private var appElement: AXUIElement?
@@ -69,10 +71,11 @@ final class FocusWatcher {
             observer = created
         }
 
-        scheduleEvaluation()
+        scheduleEvaluation(trigger: "앱 활성화")
     }
 
-    fileprivate func scheduleEvaluation() {
+    fileprivate func scheduleEvaluation(trigger: String) {
+        lastTrigger = trigger
         pending?.cancel()
         let item = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated { self?.evaluate() }
@@ -162,5 +165,6 @@ private func focusChangedCallback(
 ) {
     guard let refcon else { return }
     let watcher = Unmanaged<FocusWatcher>.fromOpaque(refcon).takeUnretainedValue()
-    MainActor.assumeIsolated { watcher.scheduleEvaluation() }
+    let name = notification as String
+    MainActor.assumeIsolated { watcher.scheduleEvaluation(trigger: name) }
 }

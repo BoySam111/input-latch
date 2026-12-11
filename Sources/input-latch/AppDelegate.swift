@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .failed: outcome = "전환 실패"
             }
         }
-        log("[\(watcher.appName)] \(detail)\(windowChanged ? " (창 변경)" : "") → \(kind) → \(outcome)")
+        log("[\(watcher.appName)] <\(watcher.lastTrigger)> \(detail)\(windowChanged ? " (창 변경)" : "") → \(kind) → \(outcome)")
     }
 
     // MARK: - 메뉴
