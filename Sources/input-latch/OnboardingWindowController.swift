@@ -115,6 +115,9 @@ final class OnboardingWindowController: NSWindowController {
             stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             content.widthAnchor.constraint(equalToConstant: 440),
             buttons.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
+            // 줄바꿈 라벨은 폭을 고정해야 창 밖으로 넘치지 않고 줄이 바뀐다.
+            body.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
+            steps.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
         ])
         window?.contentView = content
     }
