@@ -71,9 +71,13 @@ final class OnboardingWindowController: NSWindowController {
             """)
         body.textColor = .secondaryLabelColor
 
+        // 번들 없이 터미널에서 직접 실행하면 권한 목록에는 터미널 앱 이름으로 나타난다.
+        let listName = Bundle.main.bundleIdentifier == nil
+            ? "이 앱을 실행한 터미널 앱(예: Terminal)"
+            : "Input Latch"
         let steps = NSTextField(wrappingLabelWithString: """
             1. 아래 버튼을 눌러 시스템 설정을 엽니다.
-            2. 목록에서 Input Latch 스위치를 켭니다.
+            2. 목록에서 \(listName) 스위치를 켭니다.
             3. 이 창이 자동으로 완료 상태로 바뀝니다.
             """)
 
