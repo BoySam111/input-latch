@@ -102,6 +102,7 @@ scripts/test.sh                          # 단위 테스트
 scripts/bundle.sh                        # "dist/Input Latch.app" 번들 생성 (유니버설)
 scripts/dmg.sh                           # 배포용 DMG와 zip 생성
 scripts/make-icon.sh                     # assets/icon-source.png → 아이콘 파일
+scripts/make-dmg-background.sh           # DMG 창의 설치 안내 배경 생성
 ```
 
 터미널에서 바이너리를 직접 실행하면 손쉬운 사용 권한은 터미널 앱에 붙는다.
